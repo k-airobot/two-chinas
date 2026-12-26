@@ -1,0 +1,756 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>두 개의 중국 10분</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@600;700;900&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+
+/* Layout: a fixed 1280x720 stage scaled to the window, one slide at a time; jade = strength, rust = weakness throughout */
+:root{
+  --paper:#F6F7F4; --card:#FFFFFF; --ink:#1B232E; --muted:#5E6A75; --line:#D8DDD6;
+  --jade:#1E7A62; --jade-soft:#DCEDE6; --rust:#B0502A; --rust-soft:#F4E2D8; --slate:#3E5878; --slate-soft:#E1E8F0;
+  --stage:#E9ECE7;
+  --f-display:"Noto Serif KR","Nanum Myeongjo",Georgia,serif;
+  --f-body:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --f-num:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  color-scheme:light;
+}
+html,body{height:100%}
+body{margin:0;word-break:keep-all;overflow-wrap:break-word;background:var(--stage);color:var(--ink);font-family:var(--f-body);overflow:hidden;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0;box-sizing:border-box}
+#viewport{position:fixed;inset:0;display:grid;place-items:center;overflow:hidden}
+#stage{width:1280px;height:720px;position:relative;background:var(--paper);box-shadow:0 10px 40px rgba(27,35,46,.12);transform-origin:center center;overflow:hidden;flex:none}
+.slide{position:absolute;inset:0;padding:56px 72px 60px;box-sizing:border-box;display:flex;flex-direction:column;visibility:hidden;opacity:0;transition:opacity .45s ease}
+.slide.on{visibility:visible;opacity:1}
+.eyebrow{font-size:15px;letter-spacing:.14em;color:var(--muted);font-weight:500;margin:0 0 10px}
+.eyebrow b{color:var(--jade);font-weight:700}
+.eyebrow b.r{color:var(--rust)}
+h1,h2{font-family:var(--f-display);font-weight:700;margin:0;text-wrap:balance;letter-spacing:-.01em}
+h2{font-size:40px;line-height:1.25}
+.lead{font-size:20px;line-height:1.6;color:var(--muted);margin:14px 0 0;max-width:60ch}
+.src{position:absolute;left:72px;right:72px;bottom:22px;font-size:12px;color:var(--muted);line-height:1.4}
+.num{font-family:var(--f-num);font-variant-numeric:tabular-nums}
+.grow{flex:1;min-height:0}
+.row{display:flex;gap:28px}
+.col{flex:1;min-width:0}
+/* seal mark: the recurring motif, a square stamp like a Chinese name seal */
+.seal{display:inline-grid;place-items:center;width:46px;height:46px;border:2.5px solid currentColor;border-radius:6px;font-family:var(--f-display);font-weight:900;font-size:22px;line-height:1;flex:none}
+.seal.j{color:var(--jade)} .seal.r{color:var(--rust)} .seal.s{color:var(--slate)}
+/* bars */
+.bars{display:flex;flex-direction:column;gap:18px}
+.bar{display:grid;grid-template-columns:230px 1fr 92px;align-items:center;gap:16px;font-size:18px}
+.bar .track{height:30px;background:var(--line);border-radius:4px;overflow:hidden}
+.bar .track i{display:block;height:100%;width:0;background:var(--jade);border-radius:4px;transition:width 1.2s cubic-bezier(.2,.75,.2,1)}
+.bar.r .track i{background:var(--rust)} .bar.s .track i{background:var(--slate)}
+.slide.on .bar .track i{width:var(--v)}
+.bar .v{font-family:var(--f-num);font-size:22px;font-weight:600;text-align:right}
+.bar .lab small{display:block;font-size:13px;color:var(--muted)}
+.slide.on .bar:nth-child(2) i{transition-delay:.15s}.slide.on .bar:nth-child(3) i{transition-delay:.3s}.slide.on .bar:nth-child(4) i{transition-delay:.45s}
+/* stat tiles */
+.stat{background:var(--card);border-radius:10px;padding:22px 24px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.stat .big{font-family:var(--f-num);font-size:46px;font-weight:600;line-height:1.05}
+.stat .big small{font-size:20px;margin-left:4px;font-family:var(--f-body);font-weight:500}
+.stat .cap{font-size:16px;color:var(--muted);line-height:1.45}
+.j{color:var(--jade)} .r{color:var(--rust)} .s{color:var(--slate)}
+/* fragments */
+.f{opacity:0;transform:translateY(14px);transition:opacity .5s ease,transform .5s ease}
+.f.shown{opacity:1;transform:none}
+/* svg line draw */
+.draw{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.8s ease}
+.slide.on .draw{stroke-dashoffset:0}
+svg text{font-family:var(--f-body);fill:var(--muted)}
+/* title slide */
+.title-slide{justify-content:center}
+.title-slide h1{font-size:58px;line-height:1.22;max-width:15em}
+.title-slide .sub{font-size:22px;color:var(--muted);margin-top:22px}
+.title-slide .who{margin-top:64px;font-size:17px;line-height:1.9;color:var(--ink)}
+.title-slide .who span{color:var(--muted)}
+.stamp{position:absolute;right:96px;top:120px;width:150px;height:150px;border:5px solid var(--rust);border-radius:12px;color:var(--rust);display:grid;grid-template-columns:1fr 1fr;place-items:center;font-family:var(--f-display);font-weight:900;font-size:48px;transform:rotate(-6deg) scale(.6);opacity:0;transition:transform .6s cubic-bezier(.2,1.4,.4,1) .3s,opacity .3s ease .3s}
+.slide.on .stamp{transform:rotate(-6deg) scale(1);opacity:.9}
+/* split */
+.split{display:grid;grid-template-columns:1fr 1fr;gap:0;flex:1;margin-top:26px;border-radius:12px;overflow:hidden}
+.split>div{padding:30px 34px;display:flex;flex-direction:column;gap:20px}
+.split .a{background:var(--jade-soft)} .split .b{background:var(--rust-soft)}
+.split h3{margin:0;font-size:22px;display:flex;align-items:center;gap:14px}
+.split .big{font-family:var(--f-num);font-size:64px;font-weight:600;line-height:1}
+.split .cap{font-size:17px;color:var(--ink);opacity:.8;margin-top:4px}
+.center-chip{flex:none;background:var(--ink);color:var(--paper);border-radius:999px;padding:10px 24px;font-size:17px;white-space:nowrap}
+.center-chip .num{font-size:28px;font-weight:600}
+/* cards */
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:34px}
+.card{background:var(--card);border-radius:12px;padding:26px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.card h4{margin:0;font-size:21px;line-height:1.4}
+.card p{margin:0;font-size:16px;line-height:1.6;color:var(--muted)}
+/* timeline */
+.tl{position:relative;margin-top:50px;display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.tl::before{content:"";position:absolute;left:0;right:0;top:19px;height:3px;background:var(--line)}
+.tl .prog{position:absolute;left:0;top:19px;height:3px;width:0;background:var(--jade);transition:width 2.4s ease}
+.slide.on .tl .prog{width:100%}
+.tl .st{position:relative;padding-top:48px}
+.tl .st::before{content:"";position:absolute;top:10px;left:0;width:18px;height:18px;border-radius:50%;background:var(--paper);border:3px solid var(--jade);transform:scale(0);transition:transform .4s ease}
+.slide.on .tl .st::before{transform:scale(1)}
+.slide.on .tl .st:nth-child(3)::before{transition-delay:.6s}.slide.on .tl .st:nth-child(4)::before{transition-delay:1.2s}.slide.on .tl .st:nth-child(5)::before{transition-delay:1.8s}
+.tl .yr{font-family:var(--f-num);font-size:17px;color:var(--jade);font-weight:600}
+.tl .nm{font-size:21px;font-weight:700;margin:6px 0 8px;line-height:1.35}
+.tl .ds{font-size:15px;color:var(--muted);line-height:1.55}
+.market{margin-top:6px;display:inline-block;font-size:14px;padding:3px 10px;border-radius:999px;background:var(--jade-soft);color:var(--jade);font-weight:700}
+/* flow */
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;align-items:stretch;margin-top:30px}
+.flow .node{background:var(--card);border-radius:12px;padding:20px;position:relative;display:flex;flex-direction:column;gap:8px}
+.flow .node:not(:last-child)::after{content:"→";position:absolute;right:-17px;top:50%;transform:translateY(-50%);font-size:22px;color:var(--rust);font-weight:700}
+.flow .k{font-size:15px;color:var(--rust);font-weight:700}
+.flow .t{font-size:18px;font-weight:700;line-height:1.4}
+.flow .d{font-size:15px;color:var(--muted);line-height:1.5}
+.flow .n{font-family:var(--f-num);font-size:30px;font-weight:600;color:var(--rust)}
+/* columns compare */
+.vcols{display:flex;align-items:flex-end;gap:34px;height:280px;padding:0 10px;border-bottom:2px solid var(--line)}
+.vcol{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:8px}
+.vcol .colbar{width:100%;max-width:110px;height:0;background:var(--rust);border-radius:6px 6px 0 0;transition:height 1.3s cubic-bezier(.2,.75,.2,1)}
+.slide.on .vcol .colbar{height:var(--h)}
+.slide.on .vcol:nth-child(2) .colbar{transition-delay:.25s}.slide.on .vcol:nth-child(3) .colbar{transition-delay:.5s}
+.vcol .v{font-family:var(--f-num);font-size:30px;font-weight:600}
+.vlabels{display:flex;gap:34px;padding:10px 10px 0}
+.vlabels div{flex:1;text-align:center;font-size:16px;color:var(--muted)}
+/* diverging */
+.div{display:flex;flex-direction:column;gap:16px}
+.drow{display:grid;grid-template-columns:120px 1fr 1fr 80px;align-items:center;gap:0;font-size:18px}
+.drow .neg,.drow .pos{height:30px;position:relative}
+.drow .neg{border-right:2px solid var(--ink)}
+.drow .neg i,.drow .pos i{position:absolute;top:0;bottom:0;width:0;transition:width 1.2s cubic-bezier(.2,.75,.2,1)}
+.drow .neg i{right:0;background:var(--rust);border-radius:4px 0 0 4px}
+.drow .pos i{left:0;background:var(--jade);border-radius:0 4px 4px 0}
+.slide.on .drow i{width:var(--v)}
+.drow .v{font-family:var(--f-num);font-weight:600;text-align:right;font-size:20px}
+/* ai two columns */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:30px}
+.two ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:14px}
+.two li{font-size:19px;line-height:1.5;display:flex;gap:12px}
+.two li::before{content:"";flex:none;width:10px;height:10px;border-radius:2px;margin-top:9px;background:currentColor}
+.two .ok li{color:var(--ink)} .two .ok li::before{background:var(--jade)}
+.two .no li::before{background:var(--rust)}
+.verdict{margin-top:30px;background:var(--ink);color:var(--paper);border-radius:12px;padding:24px 30px;font-family:var(--f-display);font-size:25px;line-height:1.5}
+/* policy grid */
+.pol{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:28px}
+.pol div{background:var(--card);border-radius:10px;padding:18px 18px 20px;display:flex;flex-direction:column;gap:8px}
+.pol .no{font-family:var(--f-num);font-size:15px;color:var(--jade);font-weight:600}
+.pol h4{margin:0;font-size:18px;line-height:1.4}
+.pol p{margin:0;font-size:14.5px;color:var(--muted);line-height:1.5}
+.pol .wide{grid-column:span 2;background:var(--ink);color:var(--paper);justify-content:center}
+.pol .wide p{color:#C9D1CB;font-size:16px}
+#viewport{display:flex;justify-content:center;align-items:center}
+/* ---------- 강조 모션 ---------- */
+/* 형광펜 밑줄: 슬라이드가 켜지면 왼쪽에서 오른쪽으로 칠해짐 */
+.hl{background-image:linear-gradient(transparent 62%,rgba(30,122,98,.28) 62%);background-repeat:no-repeat;background-size:0% 100%;transition:background-size 1s cubic-bezier(.3,.8,.2,1) .7s}
+.hl.r{background-image:linear-gradient(transparent 62%,rgba(176,80,42,.25) 62%)}
+.slide.on .hl,.f.shown .hl{background-size:100% 100%}
+/* 핵심 배너: 아래에서 밀려 올라오며 한 번 맥박 */
+.key{margin-bottom:20px;display:flex;align-items:center;gap:18px;background:var(--ink);color:var(--paper);border-radius:12px;padding:18px 26px;font-family:var(--f-display);font-size:24px;line-height:1.45;transform:translateY(30px);opacity:0;transition:transform .7s cubic-bezier(.2,1.2,.3,1),opacity .5s ease}
+.key .tag{flex:none;font:700 13px var(--f-body);letter-spacing:.16em;background:var(--rust);color:#fff;border-radius:6px;padding:6px 10px}
+.slide.on .key:not(.f),.key.f.shown{transform:none;opacity:1;animation:pulse 1.6s ease 1.1s 1}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(176,80,42,.55)}70%{box-shadow:0 0 0 18px rgba(176,80,42,0)}100%{box-shadow:0 0 0 0 rgba(176,80,42,0)}}
+/* ---------- 오프닝 ---------- */
+.open{justify-content:center;overflow:hidden}
+.open .ln{display:block;overflow:hidden}
+.open .ln>span{display:inline-block;transform:translateY(110%);transition:transform .9s cubic-bezier(.2,.9,.2,1)}
+.slide.on.open .ln>span{transform:none}
+.slide.on.open .ln:nth-of-type(2)>span{transition-delay:.25s}
+.open h1{font-size:56px;line-height:1.25}
+.open .q{display:inline-block;color:var(--rust);transform:scale(0) rotate(-30deg);transition:transform .7s cubic-bezier(.2,1.6,.4,1) 1.1s}
+.slide.on.open .q{transform:none}
+.open .kr{margin-top:22px;font-family:var(--f-display);font-size:30px;font-weight:700;color:var(--slate);opacity:0;transform:translateX(-30px);transition:all .8s ease 1.7s}
+.slide.on.open .kr{opacity:1;transform:none}
+.open .sub,.open .who{opacity:0;transition:opacity .8s ease 2.3s}
+.slide.on.open .sub,.slide.on.open .who{opacity:1}
+.open .who{margin-top:44px}
+.open .halves{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;pointer-events:none;z-index:5}
+.open .halves div{transition:transform 1.1s cubic-bezier(.7,0,.2,1) .15s;display:grid;place-items:center;font-family:var(--f-display);font-weight:900;font-size:160px;color:rgba(255,255,255,.9)}
+.open .halves .a{background:var(--jade)} .open .halves .b{background:var(--rust)}
+.slide.on.open .halves .a{transform:translateX(-101%)} .slide.on.open .halves .b{transform:translateX(101%)}
+/* ---------- 큰 숫자 대비(두 개의 중국) ---------- */
+.versus{display:grid;grid-template-columns:1fr 70px 1fr;align-items:stretch;flex:1;margin-top:24px;gap:0}
+.versus>.a,.versus>.b{border-radius:12px;padding:26px 30px;display:flex;flex-direction:column;gap:18px;transition:transform .8s cubic-bezier(.2,.9,.2,1),opacity .6s}
+.versus>.a{background:var(--jade-soft);transform:translateX(-40px);opacity:0}
+.versus>.b{background:var(--rust-soft);transform:translateX(40px);opacity:0;transition-delay:.25s}
+.slide.on .versus>.a,.slide.on .versus>.b{transform:none;opacity:1}
+.versus .mid{display:grid;place-items:center;font-family:var(--f-display);font-size:30px;font-weight:900;color:var(--muted)}
+.versus h3{margin:0;font-size:22px;display:flex;align-items:center;gap:14px}
+.versus .big{font-family:var(--f-num);font-size:58px;font-weight:600;line-height:1}
+.versus .cap{font-size:17px;opacity:.8;margin-top:4px}
+/* ---------- 가설 4장 ---------- */
+.cards4{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:30px}
+.cards4 .card{padding:22px}
+.cards4 .card h4{font-size:19px}
+.cards4 .card p{font-size:15px}
+.cards4 .card.new{outline:2.5px solid var(--slate);outline-offset:-2.5px}
+.badge{display:inline-block;font-size:12px;font-weight:700;color:#fff;background:var(--slate);border-radius:999px;padding:2px 9px;margin-left:6px;vertical-align:middle}
+/* ---------- 필자의 시각 ---------- */
+.view{background:var(--slate-soft);border-left:6px solid var(--slate);border-radius:10px;padding:18px 22px;font-size:18px;line-height:1.6}
+.view b.lab{display:block;font-size:13px;letter-spacing:.14em;color:var(--slate);margin-bottom:6px}
+/* ---------- 결론 수식 ---------- */
+.eq{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:34px}
+.eq .t{background:var(--card);border-radius:14px;padding:22px 26px;text-align:center;min-width:200px;transform:scale(.6);opacity:0;transition:transform .6s cubic-bezier(.2,1.5,.4,1),opacity .4s}
+.eq .t b{display:block;font-family:var(--f-display);font-size:30px}
+.eq .t span{font-size:15px;color:var(--muted)}
+.eq .op{font-family:var(--f-num);font-size:38px;color:var(--muted);opacity:0;transition:opacity .4s}
+.slide.on .eq .t,.slide.on .eq .op{transform:none;opacity:1}
+.slide.on .eq>:nth-child(2){transition-delay:.35s}.slide.on .eq>:nth-child(3){transition-delay:.55s}.slide.on .eq>:nth-child(4){transition-delay:.9s}.slide.on .eq>:nth-child(5){transition-delay:1.1s}.slide.on .eq>:nth-child(6){transition-delay:1.45s}.slide.on .eq>:nth-child(7){transition-delay:1.7s}
+.eq .t.res{background:var(--ink);color:var(--paper)} .eq .t.res span{color:#C9D1CB}
+.paths{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:28px}
+.paths div{background:var(--card);border-radius:12px;padding:18px 20px;border-top:5px solid var(--line)}
+.paths h4{margin:0 0 6px;font-size:18px}
+.paths p{margin:0;font-size:15px;color:var(--muted);line-height:1.55}
+/* 발표 대본 */
+.note{display:none}
+#notes{position:fixed;left:50%;bottom:52px;transform:translateX(-50%);width:min(900px,calc(100vw - 32px));max-height:30vh;overflow:auto;background:rgba(27,35,46,.94);color:#F6F7F4;border-radius:12px;padding:16px 20px;font-size:16px;line-height:1.7;z-index:30;display:none}
+body.present.shownotes #notes{display:block}
+/* ---------- 컨트롤 · 두 가지 보기 ---------- */
+#hud{position:fixed;left:0;right:0;bottom:0;display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding:8px max(16px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));font-size:13px;color:var(--muted);opacity:.6;transition:opacity .3s}
+#hud:hover,#hud:focus-within{opacity:1}
+#hud button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:6px;padding:5px 10px;cursor:pointer}
+#hud button:focus-visible,#modebar button:focus-visible{outline:2px solid var(--jade);outline-offset:2px}
+#bar{position:fixed;left:0;top:0;height:3px;background:var(--jade);width:0;transition:width .4s ease}
+#count{font-family:var(--f-num)}
+#modebar{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:max(16px,env(safe-area-inset-right,0px));z-index:20;display:flex;gap:8px}
+#modebar button{font:500 14px var(--f-body);border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 16px;cursor:pointer;box-shadow:0 2px 10px rgba(27,35,46,.08)}
+#modebar button.primary{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+body.scroll{overflow-y:auto}
+body.scroll #viewport{position:static;display:block;overflow:visible;padding-block:64px 48px}
+body.scroll #stage{transform:none!important;width:1280px;height:auto;background:transparent;box-shadow:none;overflow:visible;margin:0 auto;display:flex;flex-direction:column;gap:32px}
+body.scroll .slide{position:relative;inset:auto;height:720px;flex:none;background:var(--paper);box-shadow:0 6px 28px rgba(27,35,46,.10);border-radius:8px;visibility:visible;opacity:1;overflow:hidden}
+body.scroll .f{opacity:1;transform:none}
+body.scroll .key.f{opacity:1;transform:none}
+body.scroll #hud,body.scroll #bar{display:none}
+body.scroll .pageno{display:block}
+.pageno{display:none;position:absolute;right:28px;top:22px;font:600 13px var(--f-num);color:var(--muted);z-index:6}
+@media (prefers-reduced-motion:reduce){*,*::before{transition:none!important;animation:none!important}}
+.vrow{display:grid;grid-template-columns:46px 1fr 150px;align-items:center;gap:18px;background:var(--card);border-radius:12px;padding:14px 20px}
+.vrow .vt b{display:block;font-size:19px;margin-bottom:4px}
+.vrow .vt span{font-size:15px;color:var(--muted);line-height:1.45}
+.verd{justify-self:end;font-weight:700;font-size:17px;border:2.5px solid currentColor;border-radius:8px;padding:6px 12px;transform:rotate(-4deg) scale(1.6);opacity:0;transition:transform .45s cubic-bezier(.2,1.5,.4,1) .35s,opacity .3s .35s}
+.vrow.shown .verd,body.scroll .verd{transform:rotate(-4deg) scale(1);opacity:1}
+.versus>.a,.versus>.b{gap:14px;padding:22px 26px}
+.q4{display:grid;grid-template-columns:1fr 1fr;gap:22px 20px;flex:1;align-content:center}
+.q4 .big{font-size:48px}
+.q4 .big small{font-size:20px;font-family:var(--f-body);font-weight:500;margin-left:2px}
+.steps{display:grid;grid-template-columns:repeat(6,1fr);gap:0;margin-top:30px}
+.steps div{position:relative;background:var(--card);padding:16px 14px 16px 30px;clip-path:polygon(0 0,calc(100% - 18px) 0,100% 50%,calc(100% - 18px) 100%,0 100%,18px 50%);display:flex;flex-direction:column;gap:2px}
+.steps div:first-child{clip-path:polygon(0 0,calc(100% - 18px) 0,100% 50%,calc(100% - 18px) 100%,0 100%);padding-left:18px}
+.steps b{font-family:var(--f-display);font-size:22px;color:var(--jade)}
+.steps span{font-size:15px;color:var(--ink);font-weight:500}
+.steps .end{background:var(--ink)} .steps .end b{color:#F4B08F} .steps .end span{color:var(--paper)}
+.steps.f div{opacity:0;transform:translateX(-14px);transition:opacity .4s,transform .4s}
+.steps.f.shown div{opacity:1;transform:none}
+.steps.f.shown div:nth-child(2){transition-delay:.12s}.steps.f.shown div:nth-child(3){transition-delay:.24s}.steps.f.shown div:nth-child(4){transition-delay:.36s}.steps.f.shown div:nth-child(5){transition-delay:.48s}.steps.f.shown div:nth-child(6){transition-delay:.6s}
+body.scroll .steps.f div{opacity:1;transform:none}
+.paths2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
+.pth{background:var(--card);border-radius:10px;padding:12px 16px;font-size:15.5px;line-height:1.5;color:var(--muted)}
+.pth b{margin-right:8px}
+.futures{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:14px}
+.fu{background:var(--card);border-radius:12px;padding:14px 18px;border-top:5px solid var(--line)}
+.fu h4{margin:0 0 8px;font-size:18px;display:flex;align-items:center;gap:10px}
+.fu ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:5px}
+.fu li{font-size:15px;line-height:1.45}
+.cards4 .card{min-height:250px;gap:12px}
+.cards4 .card h4{font-size:20px}
+.cards4 .card p{font-size:16.5px;line-height:1.65}
+.chips{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:14px}
+.chips span{background:var(--card);border-radius:999px;padding:7px 16px;font:600 16px var(--f-num);color:var(--slate)}
+.chips span.lab{background:none;padding:0;font:500 14px var(--f-body);color:var(--muted)}
+.cards4 .card{min-height:0;padding:20px}
+.evid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:14px}
+.ev{background:var(--ink);color:var(--paper);border-radius:12px;padding:14px 18px;display:flex;flex-direction:column;gap:4px}
+.ev .lab{font-size:13px;letter-spacing:.08em;color:#F4B08F;font-weight:700;margin-bottom:2px}
+.ev b{font-family:var(--f-num);font-size:17px;font-weight:600;line-height:1.35}
+.ev .sm{font-size:13px;color:#C9D1CB}
+/* 4장 아래 칸 글씨 확대 */
+[data-title="체제의 진화"] .stat .cap{font-size:18.5px;line-height:1.5;color:var(--ink)}
+[data-title="체제의 진화"] .stat .big{font-size:52px}
+/* 11장 적자 이유 */
+.why{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.why>div{background:var(--card);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:3px;border-left:5px solid var(--rust)}
+.why .n{font:700 15px var(--f-num);color:var(--rust)}
+.why b{font-size:16.5px}
+.why span:last-child{font-size:13.5px;color:var(--muted);line-height:1.45}
+/* 13장 정책 글씨 확대 */
+[data-title="정책 제언"] .pol .no{font-size:24px}
+[data-title="정책 제언"] .pol h4{font-size:22px}
+[data-title="정책 제언"] .pol p{font-size:15.5px}
+.q4 .big{font-size:58px} .q4 .cap{font-size:18px}
+.evid{margin-top:18px}
+.ev{padding:18px 20px;gap:6px;min-height:150px}
+.ev b{font-size:19px}
+.ev .sm{font-size:14px}
+.cards4 .card p{font-size:17px}
+/* 부채 막대 */
+.debt{background:var(--card);border-radius:12px;padding:16px 22px;margin-top:16px;display:flex;flex-direction:column;gap:10px}
+.debt .dl{font-size:14px;color:var(--muted)}
+.dbar{display:grid;grid-template-columns:230px 1fr 110px;align-items:center;gap:14px;font-size:16px}
+.dbar i{display:block;height:24px;border-radius:4px;width:0;transition:width 1.4s cubic-bezier(.2,.75,.2,1) .3s;background:var(--slate)}
+.dbar.r i{background:var(--rust);transition-delay:.7s}.dbar.r2 i{background:repeating-linear-gradient(45deg,var(--rust),var(--rust) 8px,#C97A57 8px,#C97A57 14px);transition-delay:1.1s}
+.slide.on .dbar i{width:var(--w)}
+.dbar b{font:600 22px var(--f-num);text-align:right}
+.dbar.r b,.dbar.r2 b{color:var(--rust)}
+
+.bigstamp{position:absolute;right:120px;top:14px;width:118px;height:118px;border:5px solid var(--rust);border-radius:14px;color:var(--rust);display:grid;place-items:center;text-align:center;font:900 24px/1.15 var(--f-display);transform:rotate(-8deg);opacity:0;transition:opacity 1s ease 1.6s;z-index:3;background:rgba(246,247,244,.85)}
+.slide.on .bigstamp{opacity:.9}
+.slide.open>.stamp.stamp{position:absolute;right:96px;top:96px}
+/* 강점·약점 종합 */
+.swot{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+.sw{background:var(--card);border-radius:12px;padding:12px 18px;border-top:5px solid var(--line)}
+.sw.s{border-top-color:var(--jade)}.sw.w{border-top-color:var(--rust)}.sw.o{border-top-color:var(--slate)}.sw.t{border-top-color:#8A5A44}
+.sw h4{margin:0 0 6px;font-size:18px;display:flex;align-items:center;gap:10px}
+.sw .seal{width:32px;height:32px;font-size:16px}
+.sw ul{margin:0;padding-left:18px;display:grid;grid-template-columns:1fr 1fr;gap:3px 18px}
+.sw li{font-size:14.5px;line-height:1.45}
+.twokey{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.twokey>div{background:var(--ink);color:var(--paper);border-radius:12px;padding:12px 20px;display:flex;flex-direction:column;gap:2px}
+.twokey .lab{font-size:12.5px;letter-spacing:.1em;color:#F4B08F;font-weight:700}
+.twokey b{font-family:var(--f-display);font-size:24px}
+.twokey span:last-child{font-size:13.5px;color:#C9D1CB}
+@media (prefers-reduced-motion:reduce){*,*::before{transition:none!important;animation:none!important}}
+</style></head><body>
+<div id="bar"></div>
+<div id="viewport"><div id="stage">
+<!-- 1 오프닝 -->
+<section class="slide open on" data-title="표지">
+  <p class="eyebrow">기고 · 중국 경제</p>
+  <h1><span class="ln"><span>국가주도형 사회주의 시장경제는</span></span><span class="ln"><span>체제경쟁에서 우위를 가질 수 있는가<span class="q">?</span></span></span></h1>
+  <div class="kr">그리고, 한국 경제에 주는 시사점은 무엇인가</div>
+  <p class="sub">첨단기술 우위와 내수·구조 모순의 장단점 분석 및 정책 과제</p>
+  <div class="who">글 · 서은환</div>
+  <div class="stamp" aria-hidden="true" style="top:96px"><span>國</span><span>家</span><span>市</span><span>場</span></div>
+  <aside class="note">안녕하십니까, 서은환입니다. 오늘의 질문은 하나입니다. 국가가 강하게 이끄는 중국식 사회주의 시장경제가 체제경쟁에서 우위를 가질 수 있는가. 그리고 그 답이 한국 경제에 무엇을 말해 주는가입니다. 10분 동안 강점과 약점, 가설 검증, 한국에 주는 시사점 순서로 말씀드리겠습니다.</aside>
+</section>
+
+<!-- 2 두 개의 중국 -->
+<section class="slide" data-title="두 개의 중국">
+  <p class="eyebrow">Ⅰ. 문제 제기 · 2025년</p>
+  <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:24px"><h2>같은 해, <span class="hl">두 개의 중국</span>이 동시에 보였다</h2><div class="center-chip">2025년 성장률 <span class="num" data-count="5.0" data-dec="1">0</span>%</div></div>
+  <div class="versus">
+    <div class="a">
+      <h3><span class="seal j">强</span>첨단 제조의 중국</h3>
+      <div class="q4">
+        <div><div class="big j"><span class="num" data-count="60">0</span>%</div><div class="cap">세계 전기차 판매 중 중국 업체</div></div>
+        <div><div class="big j"><span class="num" data-count="80">0</span>%+</div><div class="cap">세계 배터리 셀 생산</div></div>
+        <div><div class="big j"><span class="num" data-count="59">0</span>%</div><div class="cap">세계 산업용 로봇 신규 설치</div></div>
+        <div><div class="big j"><span class="num" data-count="1.19" data-dec="2">0</span><small>조$</small></div><div class="cap">무역흑자, 사상 최대</div></div>
+      </div>
+    </div>
+    <div class="mid">vs</div>
+    <div class="b">
+      <h3><span class="seal r">弱</span>부동산·내수의 중국</h3>
+      <div class="q4">
+        <div><div class="big r">−<span class="num" data-count="17.2" data-dec="1">0</span>%</div><div class="cap">부동산개발투자</div></div>
+        <div><div class="big r"><span class="num" data-count="39">0</span>%</div><div class="cap">가계소비/GDP (미국 약 68%)</div></div>
+        <div><div class="big r">−<span class="num" data-count="2.6" data-dec="1">0</span>%</div><div class="cap">생산자물가, 디플레이션</div></div>
+        <div><div class="big r"><span class="num" data-count="18.9" data-dec="1">0</span>%</div><div class="cap">청년(16~24세) 실업률</div></div>
+      </div>
+    </div>
+  </div>
+  <p class="src">자료: 중국 국가통계국·해관총서(2026), IEA(2026), IFR(2026), Rhodium Group(2024)</p>
+  <aside class="note">2025년 중국은 5.0% 성장으로 목표를 달성했습니다. 왼쪽을 보면 세계 전기차의 60%, 배터리의 80% 이상, 산업용 로봇 설치의 59%가 중국이고, 무역흑자는 사상 최대였습니다. 그런데 오른쪽을 보면 부동산 투자는 17% 넘게 줄었고, 가계소비는 GDP의 39%로 미국의 절반 수준입니다. 물가는 떨어지고 청년실업률은 19%에 가깝습니다. 같은 해에 이렇게 다른 두 개의 중국이 동시에 보였습니다. 이 모순에서 제 질문이 시작됩니다.</aside>
+</section>
+
+<!-- 3 가설 -->
+<section class="slide" data-title="질문과 가설">
+  <p class="eyebrow">연구 질문과 네 가지 가설</p>
+  <h2>국가가 강하게 이끄는 경제는 시장경제보다 유리한가</h2>
+  <div class="cards4">
+    <div class="card f"><span class="seal j">技</span><h4>가설 1 · 첨단기술</h4><p>개발 기간이 길고 결과가 불확실한 첨단기술에는 강한 국가 지원이 유리하다.</p></div>
+    <div class="card f"><span class="seal s">智</span><h4>가설 2 · AI와 계획</h4><p>계획경제의 약점이던 예측·조정 능력을 AI가 보완할 수 있다.</p></div>
+    <div class="card f new"><span class="seal s">造</span><h4>가설 3 · 제조 기반<span class="badge">추가</span></h4><p>전 분야 제조가 가능한 나라는 중국과 한국 정도다. 제조 기반 없는 첨단기술은 제약을 받는다.</p></div>
+    <div class="card f"><span class="seal r">量</span><h4>가설 4 · GDP 총량</h4><p>1인당은 어렵더라도 경제 총량에서는 미국을 추월할 수 있다.</p></div>
+  </div>
+  <div class="evid">
+    <div class="ev f"><span class="lab">중국이 미국을 앞선 첨단기술</span><b>전기차 60%</b><b>배터리 셀 80%+</b><b>로봇 설치 59%</b></div>
+    <div class="ev f"><span class="lab">AI 최근 추세</span><b>AI 에이전트 보급률</b><b>2027년 70% → 2030년 90%</b><span class="sm">국무원 「인공지능+」(2025)</span></div>
+    <div class="ev f"><span class="lab">제조 기반</span><b>미국·EU: 공동화 → 리쇼어링</b><b>중국·한국: 전 분야 제조</b><span class="sm">중국 세계 공산품 수출 21.2%</span></div>
+    <div class="ev f"><span class="lab">GDP 비교(중국 / 미국)</span><b>총 GDP 19.4 / 30.6조$ (63%)</b><b>1인당 미국의 16.4%</b><span class="sm">PPP 기준은 중국 41조$, 세계 1위</span></div>
+  </div>
+  <p class="src">검증 자료: 2020~2026년 공식 통계와 국제기구 자료</p>
+  <aside class="note">저는 네 가지 가설을 세웠습니다. 첫째, 첨단기술에는 국가 지원이 유리하다. 둘째, 계획경제의 약점인 예측 능력을 AI가 보완할 수 있다. 셋째, 이번에 새로 넣은 가설로, 전 분야 제조를 할 수 있는 나라는 중국과 한국 정도이고, 제조 기반 없는 첨단기술은 한계가 있다. 넷째, 경제 총량에서는 중국이 미국을 추월할 수 있다. 최신 통계와 국제기구 자료로 하나씩 검증했습니다. (클릭) 카드 아래는 각 가설을 세운 근거입니다. 전기차·배터리·로봇에서 중국은 이미 미국을 앞섰고, 중국은 2030년 AI 에이전트 보급률 90%를 목표로 합니다. 미국과 유럽은 제조업이 비어 리쇼어링에 나섰지만, 중국과 한국은 거의 모든 분야를 만들 수 있습니다. 그리고 총 GDP는 미국의 63%, 1인당은 16% 수준입니다.</aside>
+</section>
+
+<!-- 4 이론 -->
+<section class="slide" data-title="체제의 진화">
+  <p class="eyebrow">Ⅱ. 이론적 배경</p>
+  <h2>계획에서 시장으로, 그러나 <span class="hl">국가는 물러나지 않았다</span></h2>
+  <div class="tl">
+    <div class="prog"></div>
+    <div class="st"><div class="yr">1949–1978</div><div class="nm">계획경제</div><div class="ds">시장 기능 배척</div></div>
+    <div class="st"><div class="yr">1978–1992</div><div class="nm">계획이 있는 상품경제</div><span class="market">시장 = 보조적</span></div>
+    <div class="st"><div class="yr">1992–2013</div><div class="nm">사회주의 시장경제</div><span class="market">시장 = 기초적</span></div>
+    <div class="st"><div class="yr">2013–현재</div><div class="nm">有效市场 + 有为政府</div><span class="market">시장 = 결정적</span></div>
+  </div>
+  <div class="row" style="margin-top:40px">
+    <div class="stat col"><div class="big s" style="font-size:34px">토지 = 국공유</div><div class="cap">도시 토지는 국유, 농촌 토지는 농민 집체 소유(공유). 사용권 매각이 지방재정의 핵심 재원</div></div>
+    <div class="stat col"><div class="big j num">56789</div><div class="cap">민영기업: 세수 50% · GDP 60% · 혁신 70% · 도시취업 80% · 신규고용 90%</div></div>
+    <div class="stat col"><div class="big r"><span class="num">36.2</span><small>%</small></div><div class="cap">국유지배기업: 기업 수의 5.5%가 자산의 36.2%(2022)</div></div>
+  </div>
+  <div class="key f" style="margin-top:24px"><span class="tag">핵심</span>시장을 키우되 국가가 방향을 쥐는 혼합형 체제, ‘국가 자본주의’</div>
+  <p class="src">자료: 강의자료</p>
+  <aside class="note">중국은 계획경제에서 출발해 시장의 역할을 보조적, 기초적, 결정적으로 넓혀 왔습니다. 그러나 국가는 물러나지 않았습니다. 토지는 모두 공유로, 도시 토지는 국가가, 농촌 토지는 집체가 소유합니다. 민영기업이 GDP의 60%를 맡지만, 5.5%의 국유기업이 자산의 36%를 쥐고 있습니다. 시장을 키우되 국가가 방향을 쥐는 혼합형 체제라고 할 수 있습니다.</aside>
+</section>
+
+<!-- 5 강점 -->
+<section class="slide" data-title="강점">
+  <p class="eyebrow"><b>Ⅲ. 강점</b> · 첨단 제조와 동원력</p>
+  <h2>규모가 승부를 가르는 산업에서 중국은 <span class="hl">이미 1위</span>다</h2>
+  <div class="row grow" style="margin-top:30px">
+    <div class="col" style="flex:1.5">
+      <div class="bars">
+        <div class="bar"><div class="lab">배터리 셀 생산<small>IEA, 2025</small></div><div class="track"><i style="--v:80%"></i></div><div class="v">80%+</div></div>
+        <div class="bar"><div class="lab">전기차 판매(중국 업체)<small>IEA, 2025</small></div><div class="track"><i style="--v:60%"></i></div><div class="v">60%</div></div>
+        <div class="bar"><div class="lab">산업용 로봇 신규 설치<small>IFR, 2025 · 35.4만 대</small></div><div class="track"><i style="--v:59%"></i></div><div class="v">59%</div></div>
+        <div class="bar s"><div class="lab">세계 공산품 수출<small>강의자료, 2021</small></div><div class="track"><i style="--v:21.2%"></i></div><div class="v">21.2%</div></div>
+      </div>
+    </div>
+    <div class="col" style="display:flex;flex-direction:column;gap:14px">
+      <div class="stat"><div class="big j"><span class="num" data-count="2.8" data-dec="1">0</span><small>% of GDP</small></div><div class="cap">2025년 R&amp;D, 처음으로 OECD 평균 추월. 그중 77.4%를 기업이 지출</div></div>
+      <div class="stat"><div class="big r"><span class="num">6.1</span><small>%</small></div><div class="cap">기초연구 비중. ‘응용·양산’엔 강하고 ‘원천기술’엔 아직 약하다</div></div>
+    </div>
+  </div>
+  <div class="key f"><span class="tag">핵심</span>국가가 방향을 정하고 민간이 경쟁해 승자를 가렸다 (BYD·CATL·Unitree 모두 민영)</div>
+  <p class="src">자료: IEA(2026), IFR(2026), 중국 국가통계국(2026.10), 강의자료</p>
+  <aside class="note">가설 1은 상당 부분 맞았습니다. 배터리, 전기차, 산업용 로봇에서 중국은 세계 1위이고, 세계 공산품 수출의 5분의 1을 차지합니다. R&D도 GDP의 2.8%로 OECD 평균을 넘었습니다. 그런데 중요한 것은 R&D의 77%를 기업이 쓰고, BYD와 CATL, 그리고 휴머노이드 로봇의 유니트리가 모두 민영기업이라는 점입니다. (클릭) 즉 국가가 방향을 정하고 민간이 경쟁해 승자를 가린 것이 성공의 실체입니다. 다만 기초연구는 6%대로 원천기술은 아직 약합니다.</aside>
+</section>
+
+<!-- 6 제조·시장 다변화 -->
+<section class="slide" data-title="제조와 미중 갈등">
+  <p class="eyebrow"><b>Ⅲ. 강점</b> · 제조 생태계와 시장 다변화</p>
+  <h2>미국이 막자, 중국은 <span class="hl">글로벌 사우스</span>로 돌아갔다</h2>
+  <div class="row grow" style="margin-top:28px">
+    <div class="col" style="flex:1.3">
+      <p style="font-size:16px;color:var(--muted);margin:0 0 16px">2025년 지역별 수출 증감률</p>
+      <div class="div">
+        <div class="drow"><span>미국</span><div class="neg"><i style="--v:66.7%"></i></div><div class="pos"></div><span class="v r">−20.0%</span></div>
+        <div class="drow"><span>아세안</span><div class="neg"></div><div class="pos"><i style="--v:44.7%"></i></div><span class="v j">+13.4%</span></div>
+        <div class="drow"><span>아프리카</span><div class="neg"></div><div class="pos"><i style="--v:86%"></i></div><span class="v j">+25.8%</span></div>
+      </div>
+      <div class="stat" style="margin-top:22px"><div class="big j"><span class="num" data-count="1.19" data-dec="2">0</span><small>조 달러</small></div><div class="cap">2025년 무역흑자, 사상 최대</div></div>
+    </div>
+    <div class="col" style="display:flex;flex-direction:column;gap:16px">
+      <div class="stat f"><div class="big j" style="font-size:30px">가장 완결된 공급망</div><div class="cap">원자재 가공에서 부품·완성품까지. 매년 대졸자 1,100만 명 → 가설 3(제조 기반)을 뒷받침</div></div>
+      <div class="stat f" style="background:var(--slate-soft)"><div class="big s" style="font-size:30px">견제는 구조적</div><div class="cap" style="color:var(--ink)">반도체법·IRA·비중국 공급망. 미·중 갈등은 무역에서 안보 영역으로 확장되어 장기전이 되었다</div></div>
+      <div class="stat f" style="background:var(--jade-soft)"><div class="big j" style="font-size:30px">약점을 수요로</div><div class="cap" style="color:var(--ink)">CO2 배출 세계 30.9%의 환경 제약을 2060 탄소중립 목표로 바꿔, 전기차·배터리·태양광의 거대한 내수 시장을 만들었다</div></div>
+    </div>
+  </div>
+  <p class="src">자료: 중국 해관총서(2026.1), 강의자료, 이원석(2020)</p>
+  <aside class="note">미국의 관세에도 2025년 중국 무역흑자는 1조 1,900억 달러로 사상 최대였습니다. 대미 수출은 20% 줄었지만 아세안과 아프리카 수출이 크게 늘었습니다. (클릭) 그 바탕에는 원자재에서 완성품까지 이어지는 가장 완결된 공급망이 있고, 이것이 제조 기반에 관한 세 번째 가설을 뒷받침합니다. (클릭) 다만 미국의 견제는 구조적이어서, 미·중 갈등은 무역을 넘어 안보까지 걸린 장기전이 되었습니다. (클릭) 또 하나, 중국은 세계 최대 탄소 배출이라는 약점을 2060 탄소중립 목표로 바꿔 녹색산업의 거대한 내수 시장을 만들었습니다.</aside>
+</section>
+
+<!-- 7 약점 1 -->
+<section class="slide" data-title="약점 1">
+  <p class="eyebrow"><b class="r">Ⅳ. 약점 ①</b> 투입형 성장과 부동산</p>
+  <h2>같은 성장에 <span class="hl r">세 배의 투자</span>, 집값이 소비를 묶었다</h2>
+  <div class="row grow" style="margin-top:24px;align-items:stretch">
+    <div class="col">
+      <div class="vcols" style="height:230px">
+        <div class="vcol"><span class="v">3.1</span><div class="colbar" style="--h:31%;background:var(--slate)"></div></div>
+        <div class="vcol"><span class="v">7.2</span><div class="colbar" style="--h:72%"></div></div>
+        <div class="vcol"><span class="v r">9.4</span><div class="colbar" style="--h:94%"></div></div>
+      </div>
+      <div class="vlabels"><div>2001–10</div><div>2011–20</div><div>2021–22</div></div>
+      <p style="font-size:15px;color:var(--muted);margin:10px 0 0">ICOR: GDP 1단위를 더 만드는 데 필요한 투자</p>
+    </div>
+    <div class="col" style="flex:1.25">
+      <div class="flow" style="grid-template-columns:repeat(3,1fr);margin-top:0">
+        <div class="node f"><span class="k">부동산</span><span class="n">−17.2%</span><span class="d">2025년 개발투자</span></div>
+        <div class="node f"><span class="k">가계자산</span><span class="n">59.1%</span><span class="d">자산 중 주택 · PIR 34.6배</span></div>
+        <div class="node f"><span class="k">소비</span><span class="n">39%</span><span class="d">가계소비/GDP (미국 약 68%)</span></div>
+      </div>
+      <div class="view" style="margin-top:16px;font-size:16px"><b class="lab">삼거일강일보(2015 공급측 개혁)</b>과잉 생산능력·부동산 재고·부채비율 축소 + 기업 비용 인하 + 취약 부문 보완. 그러나 2020년대 신에너지차·태양광에서 과잉이 다시 나타났다.</div>
+    </div>
+  </div>
+  <div class="key f" style="margin-top:16px"><span class="tag">핵심</span>집값이 떨어지면 소비가 얼어붙는다. ‘내수를 통한 성장’은 단기간에 어렵다</div>
+  <p class="src">자료: 강의자료, 중국 국가통계국(2026.1), Rhodium Group(2024)</p>
+  <aside class="note">약점입니다. GDP를 하나 더 만드는 데 필요한 투자가 2000년대 3.1에서 최근 9.4로 세 배가 되었습니다. 투자로 성장하는 방식이 한계에 온 것입니다. (클릭) 가계자산의 59%가 주택이고 집값은 연소득의 35배 가까이 됩니다. 부동산 투자가 17% 줄자 소비가 얼어붙어, 가계소비는 GDP의 39%로 미국의 절반 수준입니다. (클릭) 2015년 삼거일강일보로 과잉을 줄이려 했지만, 같은 문제가 전기차와 태양광에서 다시 나타났습니다. (클릭) 그래서 내수를 통한 성장은 단기간에 어렵습니다.</aside>
+</section>
+
+<!-- 8 약점 2 -->
+<section class="slide" data-title="약점 2">
+  <p class="eyebrow"><b class="r">Ⅳ. 약점 ②</b> 국진민퇴·과잉투자·정부 재정</p>
+  <h2>강한 정부의 부작용: <span class="hl r">국진민퇴·내권·부채</span></h2>
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-top:26px">
+    <div class="stat"><div class="big r" style="font-size:34px">국진민퇴</div><div class="cap">플랫폼 규제·부동산 디폴트 이후 국유기업 비중 확대</div></div>
+    <div class="stat"><div class="big r">−<span class="num" data-count="2.6" data-dec="1">0</span><small>%</small></div><div class="cap">2025년 생산자물가. ‘내권’ 출혈경쟁, 2022년 10월 이후 마이너스</div></div>
+    <div class="stat"><div class="big r" style="font-size:34px">줄도산 우려</div><div class="cap">과잉투자로 민간기업이 무너질 수 있는 현실적 위험</div></div>
+  </div>
+  <div class="debt">
+    <div class="dl">GDP 대비 정부부채(2025)</div>
+    <div class="dbar s"><span>공식</span><i style="--w:27.4%"></i><b><span class="num" data-count="68.4" data-dec="1">0</span>%</b></div>
+    <div class="dbar r"><span>광의(지방융자기구 포함)</span><i style="--w:50.6%"></i><b><span class="num" data-count="126.6" data-dec="1">0</span>%</b></div>
+    <div class="dbar r2"><span>광의 · 2030년 전망</span><i style="--w:61.5%"></i><b>153.7%</b></div>
+  </div>
+  <div class="chips f"><span class="lab">비교(IMF WEO 2025.10)</span><span>일본 약 230%</span><span>미국 약 125%</span><span>독일 약 63%</span><span>한국 약 53%</span></div>
+  <div class="key f" style="margin-top:14px"><span class="tag">핵심</span>강함은 재정 여력이 아니라 금융·자원 동원력에서 나오고, 그 대가가 부채다</div>
+  <p class="src">자료: IMF 중국 연례협의(2026.2), IMF WEO(2025.10), 중국 국가통계국 PPI(2026.1)</p>
+  <aside class="note">2020년 이후 플랫폼 규제와 부동산 디폴트 속에서 국유기업 비중이 커지는 국진민퇴가 나타났습니다. 국가 지원이 한 산업에 몰리며 출혈경쟁, 내권이 심해져 생산자물가는 3년 넘게 마이너스이고, 과잉투자로 민간기업이 줄도산할 수 있다는 우려는 현실적인 위험입니다. 재정도 볼까요. 공식 정부부채는 68%지만, IMF가 지방정부 융자기구 부채까지 합치면 127%, 2030년엔 154%입니다. (클릭) 미국과 비슷하고 한국의 두 배가 넘습니다. (클릭) 결국 중국 정부의 강함은 재정 여력이 아니라 금융과 자원을 동원하는 통제력에서 나오며, 그 대가로 부채가 쌓이고 있습니다.</aside>
+</section>
+
+<!-- 9 인구·도농 -->
+<section class="slide" data-title="약점 3">
+  <p class="eyebrow"><b class="r">Ⅳ. 약점 ③</b> 사람과 지역</p>
+  <h2>세계의 공장을 떠받치던 <span class="hl r">사람의 조건</span>이 바뀌었다</h2>
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:34px">
+    <div class="stat"><div class="big r"><span class="num" data-count="792">0</span><small>만 명</small></div><div class="cap">2025년 출생아, 건국 후 최저. 인구 4년 연속 감소</div></div>
+    <div class="stat"><div class="big r"><span class="num" data-count="18.9" data-dec="1">0</span><small>%</small></div><div class="cap">청년(16~24세) 실업률, 2026년 8월</div></div>
+    <div class="stat"><div class="big r"><span class="num">30</span><small>%</small></div><div class="cap">노동력 중 고졸 이상. 고소득국 이행국은 70% 이상(로젤·헬)</div></div>
+    <div class="stat"><div class="big s"><span class="num">2.8</span><small>배</small></div><div class="cap">임금, 베트남 대비(2021). 노동집약 산업은 동남아로</div></div>
+  </div>
+  <div class="row" style="margin-top:22px">
+    <div class="stat col"><div class="big s"><span class="num">2.96</span><small>억 명</small></div><div class="cap">농민공. 임금은 평균의 68%, 도시 공공서비스에서 배제</div></div>
+    <div class="stat col"><div class="big j"><span class="num">59</span><small>%</small></div><div class="cap">세계 로봇 설치 비중. ‘값싼 노동의 공장’에서 ‘자동화된 공장’으로. 그러나 고용은 덜 만든다</div></div>
+  </div>
+  <div class="key f" style="margin-top:22px"><span class="tag">핵심</span>노동력의 질(고졸 이상 30%)이 중진국 함정을 벗어나는 관건이다</div>
+  <p class="src">자료: 중국 국가통계국(2026), 강의자료, Rozelle &amp; Hell(2020)</p>
+  <aside class="note">사람의 조건도 바뀌었습니다. 출생아는 792만 명으로 역대 최저이고, 청년실업률은 19%에 가깝습니다. 노동력 중 고졸 이상은 30%에 불과해, 산업이 고도화될수록 중진국 함정 위험이 커집니다. 중국은 로봇으로 노동력 감소를 메우고 있지만, 자동화는 일자리를 덜 만든다는 한계가 있습니다. (클릭) 결국 노동력의 질을 높이는 것이 중진국 함정을 벗어나는 관건입니다.</aside>
+</section>
+
+<!-- 9b 강점·약점 종합 -->
+<section class="slide" data-title="강점과 약점">
+  <p class="eyebrow">Ⅴ. 종합 평가 · 중국경제의 강점과 약점</p>
+  <h2>한눈에 보는 중국경제: <span class="hl">강점 5</span> 대 <span class="hl r">약점 6</span></h2>
+  <div class="swot">
+    <div class="sw s f"><h4><span class="seal j">强</span>강점</h4><ul><li>장기·대규모 국가 동원력(인내 자본)</li><li>전기차·배터리·로봇 등 첨단 제조 세계 1위</li><li>완결된 공급망과 풍부한 엔지니어 인력</li><li>아세안·글로벌 사우스로의 시장 다변화</li><li>R&amp;D 2.8%, AI+ 등 일관된 장기 계획</li></ul></div>
+    <div class="sw w f"><h4><span class="seal r">弱</span>약점</h4><ul><li>부동산 침체와 가계자산 손실 → 소비 위축</li><li>가계소비/GDP 약 40%의 내수 취약성</li><li>도농 이원구조, 농촌 인적자본 부족</li><li>인구 감소·고령화, 임금 상승, 청년실업</li><li>국진민퇴와 과잉투자(내권)·디플레이션</li><li>광의 정부부채 126.6%, 토지재정 붕괴</li></ul></div>
+    <div class="sw o f"><h4><span class="seal s">機</span>기회</h4><ul><li>AI·자동화를 통한 노동력 감소 대응</li><li>신흥국 인프라·전기차 수요</li><li>내수 전환 시 거대한 소비 잠재력(중산층 4억)</li></ul></div>
+    <div class="sw t f"><h4><span class="seal r">危</span>위협</h4><ul><li>미국의 반도체·AI 수출통제</li><li>유럽·신흥국의 무역구제 확산</li><li>첨단제품 구매력 높은 선진국 시장 축소</li></ul></div>
+  </div>
+  <div class="twokey f">
+    <div><span class="lab">개혁의 방향(2020~)</span><b>有效市场 + 有为政府</b><span>효율적인 시장과 강한 정부의 관계 구축</span></div>
+    <div><span class="lab">향후 성장의 열쇠 · 성장의 3D</span><b>왜곡 축소 · 기술 확산 · 새 제품 발견</b><span>Distortions · Diffusion · Discovery</span></div>
+  </div>
+  <p class="src">자료: Ⅲ·Ⅳ장 분석을 바탕으로 작성, 강의자료, World Bank·DRC(2019)</p>
+  <aside class="note">지금까지의 강점과 약점을 한 장에 모았습니다. (클릭) 강점은 장기·대규모의 국가 동원력, 첨단 제조 세계 1위, 완결된 공급망과 엔지니어 인력, 시장 다변화, 일관된 장기 계획입니다. (클릭) 약점은 부동산과 소비, 내수 취약성, 도농 격차, 인구와 청년실업, 국진민퇴와 내권, 그리고 부채입니다. (클릭) 기회는 AI·자동화와 중산층 4억의 소비 잠재력이고, (클릭) 위협은 미국의 수출통제와 선진국 시장의 축소입니다. (클릭) 그래서 중국은 2020년 이후 효율적인 시장과 강한 정부의 관계 구축을 개혁 방향으로 삼고 있고, 향후 성장은 시장 왜곡의 축소, 기술 확산, 새로운 제품의 발견, 이른바 성장의 3D에 달려 있습니다.</aside>
+</section>
+
+<!-- 10 GDP -->
+<section class="slide" data-title="GDP 추월 검증">
+  <p class="eyebrow">Ⅴ. 가설 4 검증</p>
+  <h2>GDP 총량 추월은 <span class="hl">‘조건부’</span>로만 가능하다</h2>
+  <div class="row grow" style="margin-top:18px">
+    <div class="col" style="flex:1.7">
+      <svg id="raceChart" viewBox="0 0 760 360" width="100%" role="img" aria-label="중국/미국 명목 GDP 비율 시나리오: 연 7% 성장 시 2041년, 5% 시 2073년 추월, 4% 이하면 추월 어려움"></svg>
+    </div>
+    <div class="col" style="display:flex;flex-direction:column;gap:14px">
+      <div class="stat"><div class="big j"><span class="num">1</span><small>위</small></div><div class="cap">구매력평가(PPP) 기준 41조 달러, 이미 세계 1위</div></div>
+      <div class="stat"><div class="big r"><span class="num" data-count="63">0</span><small>%</small></div><div class="cap">명목 GDP는 미국의 약 63%. 디플레이션으로 명목성장 3.9% &lt; 실질 5.0%</div></div>
+    </div>
+  </div>
+  <p class="src">자료: IMF(2025), 중국 국가통계국(2026), Lowy Institute(2022). 미국 명목 성장 연 4% 가정</p>
+  <aside class="note">가설 4입니다. 구매력 기준으로 중국은 이미 세계 1위입니다. 그러나 명목 GDP는 미국의 63%입니다. 시나리오를 보면, 중국이 연 7% 명목 성장을 하면 2041년 전후, 5%면 2070년대에 추월하고, 디플레이션이 이어져 4% 이하면 추월이 어렵습니다. 그래서 이 가설은 구조개혁을 전제로 한 조건부 명제로 수정했습니다. 1인당 GDP는 인구가 미국의 4배가 넘어 추월이 사실상 불가능합니다.</aside>
+</section>
+
+
+<!-- 12 한국 -->
+<section class="slide" data-title="한국에 주는 시사점">
+  <p class="eyebrow">Ⅵ. 한국 경제에 주는 시사점</p>
+  <h2>30년 흑자의 시장이 <span class="hl r">3년 연속 적자</span>의 시장이 되었다</h2>
+  <div class="row" style="margin-top:22px;align-items:stretch">
+    <div class="col">
+      <div class="vcols" style="height:170px">
+        <div class="vcol"><span class="v r" style="font-size:24px">−180</span><div class="colbar" style="--h:90%"></div></div>
+        <div class="vcol"><span class="v r" style="font-size:24px">−69</span><div class="colbar" style="--h:34%"></div></div>
+        <div class="vcol"><span class="v r" style="font-size:24px">−112</span><div class="colbar" style="--h:56%"></div></div>
+      </div>
+      <div class="vlabels"><div>2023</div><div>2024</div><div>2025</div></div>
+      <p style="font-size:14px;color:var(--muted);margin:6px 0 0">대중 무역수지(억 달러) · 1992~2022 흑자 누계 7,065억 달러</p>
+    </div>
+    <div class="col" style="flex:1.5;display:flex;flex-direction:column;gap:12px">
+      <div class="split" style="flex:none;margin-top:0">
+        <div class="a" style="gap:6px;padding:16px 22px"><h3 style="font-size:18px"><span class="seal j" style="width:36px;height:36px;font-size:17px">續</span>중국 · 연속성</h3><div style="font-size:15px;line-height:1.6">5개년 계획 15차례, 2060 탄소중립까지</div></div>
+        <div class="b" style="gap:6px;padding:16px 22px"><h3 style="font-size:18px"><span class="seal r" style="width:36px;height:36px;font-size:17px">斷</span>한국 · 단절</h3><div style="font-size:15px;line-height:1.6">원전 정책 왕복, R&amp;D 예산 −16.6%(2024)</div></div>
+      </div>
+      <div class="why">
+        <div class="f"><span class="n">1</span><b>중간재 국산화</b><span>대중 수출의 81.4%가 중간재 → 중국이 부품·소재를 직접 생산</span></div>
+        <div class="f"><span class="n">2</span><b>내수시장 점유율 하락</b><span>8.9%→4.9%, 삼성폰 18.7%→1%, 승용차 1.6%</span></div>
+        <div class="f"><span class="n">3</span><b>공급자에서 경쟁자로</b><span>배터리·차부품(2018), 반도체 외 전체(2021) 차례로 적자</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="pol" style="grid-template-columns:repeat(4,1fr);margin-top:18px">
+    <div class="f"><span class="no">01</span><h4>장기계획 법제화·R&amp;D 안정</h4><p>기초연구는 정권과 무관하게 보호</p></div>
+    <div class="f"><span class="no">02</span><h4>수요 창출형 산업정책</h4><p>AI·로봇·수소에 공공조달로 첫 시장</p></div>
+    <div class="f"><span class="no">03</span><h4>산업사슬 패키지 지원</h4><p>전력·용수·인재·세제·금융 일괄</p></div>
+    <div class="f"><span class="no">04</span><h4>자동화로 인구 감소 대응</h4><p>로봇·피지컬 AI 투자</p></div>
+  </div>
+  <div class="key f" style="margin-top:16px"><span class="tag">핵심</span>중국에서 배울 것은 ‘국가의 통제’가 아니라 ‘정책의 연속성과 인내 자본’이다</div>
+  <p class="src">자료: 강의자료, 국회예산정책처(2023.10)</p>
+  <aside class="note">한국입니다. 30년 동안 대중 흑자가 7천억 달러였지만, 2023년부터 3년 연속 적자입니다. 중국이 우리 중간재를 국산화했기 때문입니다. 중국은 70년 넘게 5개년 계획을 이어 가는데, 한국은 원전과 R&D 예산처럼 5년마다 정책이 바뀝니다. (클릭) 적자가 난 이유는 세 가지입니다. 첫째, 우리가 팔던 중간재를 중국이 직접 만들게 되었습니다. 둘째, 중국 내수시장에서 한국 제품의 점유율이 절반으로 떨어졌습니다. 셋째, 한국은 중국에 부품을 공급하는 나라에서 중국과 경쟁하는 나라가 되었습니다. (클릭) 중국에서 배울 점은 네 가지입니다. 장기계획을 법으로 정하고 R&D 예산을 안정시키는 것, 공공조달로 첫 시장을 만들어 주는 것, 산업사슬 전체를 묶어 지원하는 것, 그리고 자동화로 인구 감소에 대응하는 것입니다. (클릭) 다만 배울 것은 국가의 통제가 아니라 정책의 연속성과 인내 자본입니다.</aside>
+</section>
+
+<!-- 11 가설 검증 -->
+<section class="slide" data-title="가설 검증 결과">
+  <p class="eyebrow">Ⅶ. 결론 ① · 가설 검증의 결과</p>
+  <h2>네 가지 가설, 자료는 이렇게 답했다</h2>
+  <div style="display:flex;flex-direction:column;gap:12px;margin-top:26px">
+    <div class="vrow f"><span class="seal j">技</span><div class="vt"><b>가설 1 · 첨단기술에는 국가 지원이 유리하다</b><span>전기차·배터리·로봇 세계 1위</span></div><span class="verd j">지지</span></div>
+    <div class="vrow f"><span class="seal s">智</span><div class="vt"><b>가설 2 · AI가 계획의 예측·조정을 보완한다</b><span>AI로 수요 예측·공급 조정 보완 가능</span></div><span class="verd j">지지</span></div>
+    <div class="vrow f"><span class="seal s">造</span><div class="vt"><b>가설 3 · 제조 기반이 첨단기술의 전제다</b><span>가장 완결된 공급망과 엔지니어 인력이 양산 경쟁력의 바탕</span></div><span class="verd j">지지</span></div>
+    <div class="vrow f"><span class="seal r">量</span><div class="vt"><b>가설 4 · GDP 총량에서 미국을 추월한다</b><span>PPP는 이미 1위 · 명목은 내수·부동산 개혁 성공 시 2040년대 · 1인당은 사실상 불가능</span></div><span class="verd r">조건부</span></div>
+  </div>
+  <div class="key f" style="margin-top:18px"><span class="tag">핵심</span>중국 체제의 약점은 분배·내수·퇴출에 있다</div>
+  <aside class="note">결론입니다. 먼저 가설 검증 결과입니다. (클릭) 첫째, 첨단기술에는 국가 지원이 유리하다는 가설은 지지됩니다. 전기차, 배터리, 로봇에서 세계 1위입니다. (클릭) 둘째, AI가 계획을 보완한다는 가설도 지지됩니다. AI로 수요 예측과 공급 조정을 보완할 수 있습니다. (클릭) 셋째, 제조 기반 가설도 지지됩니다. 가장 완결된 공급망이 양산 경쟁력의 바탕입니다. (클릭) 넷째, GDP 추월은 조건부입니다. 구매력 기준으로는 이미 1위지만, 명목으로는 개혁이 성공해야 2040년대에 가능하고, 1인당은 사실상 불가능합니다. (클릭) 정리하면, 중국 체제의 약점은 분배와 내수, 그리고 퇴출에 있습니다.</aside>
+</section>
+
+<!-- 13 정책 제언 -->
+<section class="slide" data-title="정책 제언">
+  <p class="eyebrow">Ⅶ. 결론 ② · 중국 정부를 위한 정책 제언</p>
+  <h2>기술의 성과를 <span class="hl">가계의 소득</span>으로 돌리는 일곱 가지 조치</h2>
+  <div class="pol">
+    <div class="f"><span class="no">01</span><h4>부동산 연착륙</h4><p>미분양 매입·보장성 임대 전환, 재산세·이전지출로 토지재정 탈피</p></div>
+    <div class="f"><span class="no">02</span><h4>소비 주도 성장</h4><p>사회안전망 확충, 가계소득·노동보수 비중 확대, 15차 계획에 수치 목표</p></div>
+    <div class="f"><span class="no">03</span><h4>호구제 개혁</h4><p>거주지 기반 공공서비스로 2.96억 농민공의 시민화</p></div>
+    <div class="f"><span class="no">04</span><h4>농촌 인적자본</h4><p>영양·보건, 고교 교육 보편화로 숙련 격차 해소</p></div>
+    <div class="f"><span class="no">05</span><h4>민간 신뢰·질서 있는 퇴출</h4><p>민영경제촉진법 실효화, 보조금에서 성과 기반 지원으로</p></div>
+    <div class="f"><span class="no">06</span><h4>지방부채·금융</h4><p>융자기구 부채 정리, 직접금융·자본시장 확대</p></div>
+    <div class="f"><span class="no">07</span><h4>대외 마찰 관리</h4><p>현지 생산·기술 협력, 신흥국 상생 모델</p></div>
+    <div class="wide f" style="grid-column:span 1"><h4>목표</h4><p>① 첨단기술 우위 → 내수 기반의 지속 성장<br>② 동아시아·아프리카 등 제3세계로 수출 다변화</p></div>
+  </div>
+  <div class="key f" style="margin-top:22px"><span class="tag">목표</span>기술의 성과를 가계로 돌려 내수로 성장하고, 시장은 미국·EU 밖 제3세계로 넓힌다</div>
+  <p class="src">자료: 강의자료, IMF(2026), 중국 해관총서(2026)</p>
+  <aside class="note">그렇다면 중국 정부는 무엇을 해야 하는가. 일곱 가지를 제안했습니다. 부동산을 연착륙시키고 토지재정에서 벗어나야 합니다. 사회안전망을 넓혀 예비적 저축을 줄이고 가계소득 비중을 높여야 합니다. 호구제를 고쳐 농민공을 도시 소비자로 만들고, 농촌 아이들의 교육에 투자해야 합니다. 민간의 신뢰를 회복하고 질서 있는 퇴출 제도를 갖춰 내권을 풀어야 합니다. 그리고 지방부채를 정리하고 대외 마찰을 관리해야 합니다. 목표는 두 가지입니다. 첨단기술의 우위를 내수 기반의 지속 성장으로 바꾸는 것, 그리고 동아시아와 아프리카 등 제3세계로 수출을 다변화하는 것입니다.</aside>
+</section>
+
+<!-- 14 맺음말 -->
+<section class="slide" data-title="맺음말">
+  <p class="eyebrow">Ⅶ. 결론 ③ · 맺음말</p>
+  <h2>답은 <span class="hl">‘조건부 긍정’</span>이다</h2>
+  <div class="bigstamp" aria-hidden="true">條件附<br>肯定</div>
+  <div class="eq" style="margin-top:20px">
+    <div class="t"><b>국가의 강함</b><span>방향 설정 · 동원력</span></div>
+    <div class="op">×</div>
+    <div class="t"><b>시장의 활력</b><span>민간 경쟁 · 퇴출</span></div>
+    <div class="op">×</div>
+    <div class="t"><b>가계의 소득</b><span>분배 · 소비</span></div>
+    <div class="op">=</div>
+    <div class="t res"><b>체제 우위</b><span>2040년대 명목 GDP 추월</span></div>
+  </div>
+  <div class="paths2">
+    <div class="pth f"><b class="r">전환에 실패하면</b> 중진국 함정, 미국의 견제 속 일본식 장기 침체의 경로도 배제하기 어렵다</div>
+    <div class="pth f"><b class="j">공정한 경쟁이라면</b> 제조 경쟁력의 승부는 이미 났다고 볼 수도 있다</div>
+  </div>
+  <div class="futures">
+    <div class="fu f" style="border-top-color:var(--rust)"><h4><span class="seal r" style="width:34px;height:34px;font-size:16px">中</span>중국의 미래</h4><ul><li>국가의 강함이 얼마나 시장의 활력, 가계소득과 결합하는가</li><li>미국·EU 외 시장 개척(동아시아·아프리카)</li></ul></div>
+    <div class="fu f" style="border-top-color:var(--slate)"><h4><span class="seal s" style="width:34px;height:34px;font-size:16px">韓</span>한국의 미래</h4><ul><li>5년을 넘는 장기전략에 의한 R&amp;D의 연속성</li><li>초격차 중간재(HBM·반도체 장비·소재)의 기술격차 유지·확대</li></ul></div>
+    <div class="fu f" style="border-top-color:var(--jade)"><h4><span class="seal j" style="width:34px;height:34px;font-size:16px">示</span>한국에 대한 시사점</h4><ul><li>강한 경쟁자가 있으면 경쟁하며 더 강해질 수 있다는 자신감</li><li>초격차 기술의 유지와 R&amp;D 투자의 연속성</li></ul></div>
+  </div>
+  <div class="key f" style="margin-top:16px"><span class="tag">맺음</span>강한 경쟁자 중국은 위협이자, 한국을 더 강하게 만들 기회다. 감사합니다.</div>
+  <aside class="note">처음 질문으로 돌아가겠습니다. 국가주도형 사회주의 시장경제는 체제경쟁에서 우위를 가질 수 있는가. 제 답은 조건부 긍정입니다. 첨단 제조에서는 이미 우위를 가졌지만, 그것이 체제 전체의 우위가 되려면 국가의 강함이 시장의 활력, 가계의 소득과 결합해야 합니다. (클릭) 전환에 실패하면 중진국 함정, 그리고 미국의 견제를 받은 일본처럼 장기 침체의 길을 걸을 수도 있습니다. (클릭) 그러나 공정한 경쟁이라면 제조 경쟁력의 승부는 이미 났다고 볼 수도 있습니다. (클릭) 중국의 미래는 국가의 강함이 얼마나 시장의 활력, 가계소득과 결합하는가, 그리고 미국과 EU 밖의 시장을 얼마나 개척하는가에 달려 있습니다. (클릭) 한국의 미래는 5년을 넘는 장기전략으로 R&D를 이어 가고, HBM과 반도체 장비·소재 같은 초격차 중간재에서 기술격차를 유지하고 넓히는 데 달려 있습니다. (클릭) 그리고 한국에 주는 시사점은, 강한 경쟁자가 있으면 경쟁하며 더 강해질 수 있다는 자신감입니다. (클릭) 강한 경쟁자 중국은 위협이자, 한국을 더 강하게 만들 기회입니다. 감사합니다.</aside>
+</section>
+
+</div></div>
+<div id="notes" aria-live="polite"></div>
+<div id="modebar"><button type="button" id="toScroll">☰ 전체 보기</button><button type="button" id="toPresent" class="primary">▶ 발표 모드</button></div>
+<div id="hud">
+  <button type="button" id="prev" aria-label="이전">←</button>
+  <span id="count">1 / 15</span>
+  <button type="button" id="next" aria-label="다음">→</button>
+  <button type="button" id="fs">전체화면 (F)</button>
+  <button type="button" id="nt">대본 (N)</button>
+  <span>← → 스페이스 · 클리커로 넘기기 · Esc 전체 보기</span>
+</div>
+<script>
+(function(){
+  const stage=document.getElementById('stage');
+  const slides=[...document.querySelectorAll('.slide')];
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const notesBox=document.getElementById('notes');
+  let cur=0, step=0, mode='scroll';
+  function fit(){
+    const w=document.documentElement.clientWidth, h=document.documentElement.clientHeight;
+    if(mode==='present'){ stage.style.zoom=''; const s=Math.min(w/1280,h/720)*0.98; stage.style.transform='scale('+s+')'; }
+    else { stage.style.transform=''; stage.style.zoom=String(Math.min(1,(w-32)/1280)); }
+  }
+  addEventListener('resize',fit);
+  try{ new ResizeObserver(fit).observe(document.documentElement); }catch(e){}
+  slides.forEach((sl,k)=>{const n=document.createElement('span');n.className='pageno';n.textContent=(k+1)+' / '+slides.length;sl.appendChild(n);});
+  function fmt(v,d){return v.toLocaleString('ko-KR',{minimumFractionDigits:d,maximumFractionDigits:d});}
+  function countUp(sl){
+    sl.querySelectorAll('[data-count]').forEach(el=>{
+      const to=parseFloat(el.dataset.count), d=parseInt(el.dataset.dec||'0',10);
+      if(reduce){el.textContent=fmt(to,d);return;}
+      const t0=performance.now(), dur=1300;
+      function tick(t){const p=Math.min(1,(t-t0)/dur), e=1-Math.pow(1-p,3);el.textContent=fmt(to*e,d);if(p<1)requestAnimationFrame(tick);}
+      requestAnimationFrame(tick);
+    });
+  }
+  function frags(sl){return [...sl.querySelectorAll('.f')];}
+  function setNote(sl){const n=sl.querySelector('.note'); notesBox.textContent=n?n.textContent.trim():'';}
+  function show(i,stepTo){
+    i=Math.max(0,Math.min(slides.length-1,i));
+    slides.forEach((s,k)=>{ if(k!==i){s.classList.remove('on');} });
+    const sl=slides[i]; const fresh=!sl.classList.contains('on')||i!==cur;
+    sl.classList.add('on');
+    const fs=frags(sl); step=stepTo==null?0:Math.min(stepTo,fs.length);
+    fs.forEach((f,k)=>f.classList.toggle('shown',k<step));
+    if(fresh){countUp(sl);}
+    cur=i; setNote(sl);
+    document.getElementById('count').textContent=(i+1)+' / '+slides.length;
+    document.getElementById('bar').style.width=((i+1)/slides.length*100)+'%';
+    if(mode==='present'){try{history.replaceState(null,'','#s'+(i+1));}catch(e){}}
+  }
+  function next(){const fs=frags(slides[cur]); if(step<fs.length){fs[step].classList.add('shown');step++;} else if(cur<slides.length-1){show(cur+1,0);} }
+  function prev(){ if(step>0){step--;frags(slides[cur])[step].classList.remove('shown');} else if(cur>0){show(cur-1,frags(slides[cur-1]).length);} }
+  function fullscreen(){ const d=document; try{ if(!d.fullscreenElement){ const p=d.documentElement.requestFullscreen&&d.documentElement.requestFullscreen(); if(p&&p.catch)p.catch(()=>{});} else { d.exitFullscreen&&d.exitFullscreen(); } }catch(e){} }
+  function toggleNotes(){document.body.classList.toggle('shownotes');}
+  addEventListener('keydown',e=>{
+    if(mode!=='present'){ if(e.key==='p'||e.key==='P'){setMode('present',0);} return; }
+    if(e.key==='Escape'){setMode('scroll');return;}
+    if(['ArrowRight','PageDown',' ','Enter','ArrowDown'].includes(e.key)){e.preventDefault();next();}
+    else if(['ArrowLeft','PageUp','Backspace','ArrowUp'].includes(e.key)){e.preventDefault();prev();}
+    else if(e.key==='Home'){show(0,0);} else if(e.key==='End'){show(slides.length-1,0);}
+    else if(e.key==='f'||e.key==='F'){fullscreen();}
+    else if(e.key==='n'||e.key==='N'){toggleNotes();}
+  });
+  document.getElementById('next').onclick=e=>{e.stopPropagation();next();};
+  document.getElementById('prev').onclick=e=>{e.stopPropagation();prev();};
+  document.getElementById('fs').onclick=e=>{e.stopPropagation();fullscreen();};
+  document.getElementById('nt').onclick=e=>{e.stopPropagation();toggleNotes();};
+  document.getElementById('viewport').addEventListener('click',e=>{ if(mode!=='present')return; if(e.clientX>innerWidth*0.35) next(); else prev(); });
+  let tx=null; addEventListener('touchstart',e=>{tx=e.touches[0].clientX;},{passive:true});
+  addEventListener('touchend',e=>{ if(tx==null||mode!=='present')return; const dx=e.changedTouches[0].clientX-tx; if(Math.abs(dx)>40){dx<0?next():prev();} tx=null; });
+  // GDP 시나리오 차트
+  const NS='http://www.w3.org/2000/svg';
+  function el(tag,attrs,parent,text){const n=document.createElementNS(NS,tag);for(const k in attrs)n.setAttribute(k,attrs[k]);if(text!=null)n.textContent=text;parent.appendChild(n);return n;}
+  const css=getComputedStyle(document.documentElement);
+  const C={ink:css.getPropertyValue('--ink').trim(),line:css.getPropertyValue('--line').trim(),jade:css.getPropertyValue('--jade').trim(),rust:css.getPropertyValue('--rust').trim(),slate:css.getPropertyValue('--slate').trim()};
+  (function(){
+    const s=document.getElementById('raceChart');
+    const X0=2025,X1=2075, x=t=>70+(t-X0)/(X1-X0)*640, y=r=>310-((r-0.5)/0.7)*250;
+    [0.6,0.8,1.0,1.2].forEach(v=>{el('line',{x1:70,x2:710,y1:y(v),y2:y(v),stroke:v===1?C.ink:C.line,'stroke-width':v===1?2:1,'stroke-dasharray':v===1?'6 5':'0'},s);el('text',{x:60,y:y(v)+5,'text-anchor':'end','font-size':13},s,v.toFixed(1));});
+    el('text',{x:76,y:y(1)-8,'font-size':14,'font-weight':700,style:'fill:'+C.ink},s,'미국과 같은 규모(1.0)');
+    [2025,2035,2045,2055,2065,2075].forEach(t=>el('text',{x:x(t),y:336,'text-anchor':'middle','font-size':13},s,t));
+    el('text',{x:70,y:14,'font-size':13},s,'중국/미국 명목 GDP 비율 (미국 명목 연 4% 가정)');
+    [{g:.07,c:C.jade,lab:'낙관 · 연 7%'},{g:.05,c:C.slate,lab:'기준 · 연 5%'},{g:.04,c:C.rust,lab:'비관 · 연 4%'}].forEach((o,k)=>{
+      let d=''; const gr=(1+o.g)/1.04, cross=gr>1?X0+Math.log(1/0.63)/Math.log(gr):null;
+      for(let t=X0;t<=X1;t++){const r=Math.min(1.2,0.63*Math.pow(gr,t-X0)); d+=(t===X0?'M':'L')+x(t).toFixed(1)+' '+y(r).toFixed(1)+' '; if(r>=1.2)break;}
+      el('path',{d:d,fill:'none',stroke:o.c,'stroke-width':3.5,pathLength:1,class:'draw',style:'transition-delay:'+(k*0.35)+'s'},s);
+      if(cross){el('circle',{cx:x(cross),cy:y(1),r:7,fill:o.c},s);const far=x(cross)>560; el('text',{x:far?x(cross)-10:x(cross)+10,y:y(1)+24,'text-anchor':far?'end':'start','font-size':16,'font-weight':700,style:'fill:'+o.c},s,Math.round(cross)+'년 전후 추월');}
+      const lx=[80,270,460][k]; el('rect',{x:lx,y:32,width:22,height:5,fill:o.c,rx:2},s); el('text',{x:lx+30,y:39,'font-size':14,style:'fill:'+C.ink},s,o.lab+(o.g===.04?' → 추월 어려움':''));
+    });
+  })();
+  const seen=new Set(); let io=null;
+  function watch(){
+    if(io)io.disconnect();
+    if(!('IntersectionObserver' in window)){slides.forEach(sl=>sl.classList.add('on'));return;}
+    io=new IntersectionObserver(es=>{es.forEach(en=>{ if(en.isIntersecting&&mode==='scroll'){const sl=en.target; if(!sl.classList.contains('on')){sl.classList.add('on'); if(!seen.has(sl)){seen.add(sl);countUp(sl);} }}});},{threshold:0.3});
+    slides.forEach(sl=>io.observe(sl));
+  }
+  function setMode(m,startAt){
+    mode=m;
+    document.body.classList.toggle('scroll',m==='scroll');
+    document.body.classList.toggle('present',m==='present');
+    document.getElementById('toPresent').hidden=(m==='present');
+    document.getElementById('toScroll').hidden=(m==='scroll');
+    if(m==='present'){ if(io)io.disconnect(); fit(); slides.forEach(sl=>sl.classList.remove('on')); show(startAt==null?cur:startAt,0); }
+    else { slides.forEach(sl=>{sl.classList.remove('on');}); seen.clear(); try{history.replaceState(null,'',location.pathname+location.search);}catch(e){} fit(); const t=slides[cur]; window.scrollTo(0,0); if(t&&cur>0) t.scrollIntoView({block:'start'}); watch(); }
+  }
+  document.getElementById('toPresent').onclick=e=>{e.stopPropagation(); let first=0; const vh=innerHeight; for(let k=0;k<slides.length;k++){const r=slides[k].getBoundingClientRect(); if(r.bottom>vh*0.4){first=k;break;}} setMode('present',first); };
+  document.getElementById('toScroll').onclick=e=>{e.stopPropagation();setMode('scroll');};
+  const h=(location.hash||'').match(/^#s(\d+)$/);
+  if(h){ setMode('present',parseInt(h[1],10)-1); } else { cur=0; setMode('scroll'); }
+})();
+</script>
+</body></html>
